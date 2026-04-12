@@ -1,9 +1,18 @@
-// vite.config.js
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import seoFiles from 'vite-plugin-seo-files'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    seoFiles({
+      siteUrl: 'https://curiousminds.onrender.com',
+      generateSitemap: true,
+      generateRobots: true,
+      changefreq: 'daily',
+      priority: 0.8
+    })
+  ],
   server: {
     port: 5173,
     proxy: {
