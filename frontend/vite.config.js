@@ -1,16 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import seoFiles from 'vite-plugin-seo-files'
+import seoPrerender from 'vite-plugin-seo-prerender'
 
 export default defineConfig({
   plugins: [
     react(),
-    seoFiles({
-      siteUrl: 'https://curious-minds01.vercel.app',  // ← CHANGED
-      generateSitemap: true,
-      generateRobots: true,
-      changefreq: 'daily',
-      priority: 0.8
+    seoPrerender({
+      routes: ['/', '/home', '/about', '/contact']
     })
   ],
   server: {
