@@ -5,13 +5,13 @@ const projectSchema = new mongoose.Schema({
     type: String, 
     required: true,
     trim: true,
-    maxlength: [200, 'Title cannot exceed 200 characters']
+    maxlength: [2000, 'Title cannot exceed 2000 characters']
   },
   description: { 
     type: String, 
     required: true,
     trim: true,
-    maxlength: [500, 'Description cannot exceed 500 characters']
+    maxlength: [5000, 'Description cannot exceed 5000 characters']
   },
   content: { 
     type: String, 
