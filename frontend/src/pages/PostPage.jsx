@@ -8,6 +8,7 @@ import CommentItem from '../components/CommentItem'
 import { ArrowLeft, Heart, MessageCircle, Share2, Edit, Trash2, X, Maximize2 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '../services/api'
+import SEO from '../components/SEO'
 
 export default function PostPage() {
   const { id } = useParams()
@@ -105,6 +106,13 @@ export default function PostPage() {
 
   return (
     <>
+      <SEO 
+        title={currentPost.title}
+        description={currentPost.description?.substring(0, 160) || 'Read this post on Curious Minds'}
+        image={currentPost.imageUrl}
+        url={`/post/${currentPost._id}`}
+        type="article"
+      />
       <div className="max-w-4xl mx-auto px-4 py-8">
         <button 
           onClick={() => navigate('/home')}
