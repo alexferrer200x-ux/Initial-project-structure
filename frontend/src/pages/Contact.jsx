@@ -8,6 +8,8 @@ import api from '../services/api'
 export default function Contact() {
   const { user } = useAuthStore()
   const [formData, setFormData] = useState({
+    name: '',
+    email: '',
     subject: '',
     message: ''
   })
@@ -16,6 +18,16 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    
+    if (!formData.name.trim()) {
+      toast.error('Please enter your name')
+      return
+    }
+    
+    if (!formData.email.trim()) {
+      toast.error('Please enter your email')
+      return
+    }
     
     if (!formData.subject.trim()) {
       toast.error('Please enter a subject')
@@ -30,12 +42,14 @@ export default function Contact() {
     setSending(true)
     try {
       await api.post('/messages', {
+        name: formData.name,
+        email: formData.email,
         subject: formData.subject,
         message: formData.message
       })
       setSent(true)
       toast.success('Message sent successfully!')
-      setFormData({ subject: '', message: '' })
+      setFormData({ name: '', email: '', subject: '', message: '' })
       setTimeout(() => setSent(false), 3000)
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to send message')
@@ -119,6 +133,34 @@ export default function Contact() {
               <p className="text-gray-600 dark:text-gray-400 mb-6">We'd love to hear from you. Fill out the form below.</p>
               
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Name <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    placeholder="Your full name"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Email <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="your@email.com"
+                    className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white transition-colors"
+                    required
+                  />
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Subject <span className="text-red-500">*</span>
