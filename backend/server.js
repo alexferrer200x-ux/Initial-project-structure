@@ -19,6 +19,17 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const PORT = process.env.PORT || 3000;
 
 // ========== SECURITY MIDDLEWARE ==========
+// Add this at the very top of server.js (after requires)
+process.on('uncaughtException', (err) => {
+  console.error('🔥 UNCAUGHT EXCEPTION:', err);
+  console.error('Stack trace:', err.stack);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('🔥 UNHANDLED REJECTION:', reason);
+  console.error('Promise:', promise);
+});
 
 // Helmet - Adds security headers
 app.use(helmet());
