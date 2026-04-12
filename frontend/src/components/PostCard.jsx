@@ -4,11 +4,21 @@ import { Link } from 'react-router-dom'
 import { Heart, MessageCircle, Calendar, Maximize2, X } from 'lucide-react'
 import Avatar from './Avatar'
 
-// Helper function to fix image URLs
+// Helper function to fix image URLs for production
 const getImageUrl = (url) => {
   if (!url) return null;
-  // Remove localhost:3000 if present
-  return url.replace('http://localhost:3000', '');
+  
+  // If it's a relative path starting with /uploads/, add the backend URL
+  if (url.startsWith('/uploads/')) {
+    return `https://curiousminds.onrender.com${url}`;
+  }
+  
+  // Remove localhost:3000 if present and replace with production URL
+  if (url.includes('localhost:3000')) {
+    return url.replace('http://localhost:3000', 'https://curiousminds.onrender.com');
+  }
+  
+  return url;
 }
 
 export default function PostCard({ post, layout = 'vertical' }) {
