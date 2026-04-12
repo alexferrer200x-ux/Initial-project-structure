@@ -8,9 +8,6 @@
     "clean": "rm -rf node_modules package-lock.json",
     "reset": "npm run clean && npm install"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -23,11 +20,10 @@
     "mongodb": "^7.1.1",
     "mongoose": "^9.3.3",
     "multer": "^2.1.1",
-    "postcss": "8.4.31"
+    "nodemailer": "^8.0.5"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.4.0",
     "nodemon": "^3.1.14"
-  },
-  "description": ""
+  }
 }
