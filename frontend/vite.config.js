@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     seoFiles({
-      siteUrl: 'https://curiousminds.onrender.com',
+      siteUrl: 'https://curious-minds01.vercel.app',  // ← CHANGED
       generateSitemap: true,
       generateRobots: true,
       changefreq: 'daily',
