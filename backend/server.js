@@ -59,8 +59,8 @@ app.use(mongoSanitize());
 
 // General API rate limiter
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // 100 requests per window
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   message: 'Too many requests, please try again later.',
   standardHeaders: true,
   legacyHeaders: false,
@@ -69,8 +69,8 @@ app.use('/api/', generalLimiter);
 
 // Stricter limiter for authentication routes (only in production)
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 attempts per window
+  windowMs: 15 * 60 * 1000,
+  max: 5,
   skipSuccessfulRequests: true,
   message: 'Too many failed attempts. Please try again after 15 minutes.',
   standardHeaders: true,
@@ -131,19 +131,8 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ========== SERVE FRONTEND IN PRODUCTION ==========
-if (NODE_ENV === 'production') {
-  const frontendPath = path.join(__dirname, '../frontend/dist');
-  if (fs.existsSync(frontendPath)) {
-    app.use(express.static(frontendPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(frontendPath, 'index.html'));
-    });
-    console.log('✅ Frontend static files configured');
-  } else {
-    console.warn('⚠️ Frontend dist folder not found. Run `npm run build` in frontend directory.');
-  }
-}
+// ========== REMOVED: Frontend serving (since frontend is on Vercel) ==========
+// No need to serve frontend from backend
 
 // ========== ERROR HANDLING ==========
 
@@ -151,7 +140,6 @@ if (NODE_ENV === 'production') {
 app.use((err, req, res, next) => {
   console.error('Global error:', err);
   
-  // Handle CORS errors
   if (err.message && err.message.includes('CORS')) {
     return res.status(403).json({ 
       message: 'CORS policy violation. Access denied.',
@@ -159,12 +147,10 @@ app.use((err, req, res, next) => {
     });
   }
   
-  // Handle rate limit errors
   if (err.statusCode === 429) {
     return res.status(429).json({ message: err.message });
   }
   
-  // Handle other errors (don't expose details in production)
   res.status(500).json({ 
     message: 'Internal server error',
     error: NODE_ENV === 'development' ? err.message : undefined
@@ -193,19 +179,10 @@ if (NODE_ENV === 'production') {
 mongoose.connect(MONGODB_URI)
 .then(() => {
   console.log('✅ MongoDB connected');
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server running on port ${PORT}`);
     console.log(`📦 Environment: ${NODE_ENV}`);
     console.log(`📍 CORS Allowed Origins: ${allowedOrigins.join(', ')}`);
-    console.log(`📁 Routes:`);
-    console.log(`   - /api/auth`);
-    console.log(`   - /api/projects`);
-    console.log(`   - /api/admin`);
-    console.log(`   - /api/messages`);
-    console.log(`   - /api/users`);
-    console.log(`   - /api/upload`);
-    console.log(`   - /uploads (static files)`);
-    console.log(`   - /health (health check)`);
   });
 })
 .catch(err => {
