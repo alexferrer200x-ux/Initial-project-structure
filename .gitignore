@@ -60,3 +60,9 @@ debug.log
 *.env.*
 !.env.example
 backend/.env.production
+backend/seedAdmin.js
+backend/scripts/
+backend/checkUsers.js
+backend/seedAdmin.js
+backend/scripts/
+backend/checkUsers.js
