@@ -1,3 +1,4 @@
+
 // Load environment variables based on NODE_ENV
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env';
 require('dotenv').config({ path: envFile });
@@ -17,6 +18,20 @@ const mongoSanitize = require('express-mongo-sanitize');
 const app = express();
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const PORT = process.env.PORT || 3000;
+
+// Health check
+app.get('/api/health', (req, res) => {
+  const dbConnected =
+    mongoose.connection.readyState === 1;
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'ok' : 'degraded',
+    database: dbConnected
+      ? 'connected'
+      : 'disconnected',
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // ========== SECURITY MIDDLEWARE ==========
 // Add this at the very top of server.js (after requires)
@@ -132,15 +147,6 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/messages', require('./routes/message'));
 app.use('/api/users', require('./routes/user'));
 app.use('/api/upload', require('./routes/upload'));
-
-// ========== HEALTH CHECK ENDPOINT ==========
-app.get('/health', (req, res) => {
-  res.status(200).json({ 
-    status: 'ok', 
-    timestamp: new Date().toISOString(),
-    environment: NODE_ENV
-  });
-});
 
 // ========== REMOVED: Frontend serving (since frontend is on Vercel) ==========
 // No need to serve frontend from backend
