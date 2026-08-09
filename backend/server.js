@@ -91,7 +91,15 @@ const generalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
-app.use('/api/', generalLimiter);
+const rateLimitEnabled =
+  process.env.RATE_LIMIT_ENABLED !== 'false';
+
+if (rateLimitEnabled) {
+  app.use('/api/', generalLimiter);
+  console.log('🛡️ API rate limiting enabled');
+} else {
+  console.log('⚠️ API rate limiting disabled');
+}
 
 // Stricter limiter for authentication routes (only in production)
 const authLimiter = rateLimit({
