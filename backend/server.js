@@ -82,7 +82,6 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(mongoSanitize());
 
 // ========== RATE LIMITING ==========
-
 // General API rate limiter
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -91,6 +90,7 @@ const generalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
 const rateLimitEnabled =
   process.env.RATE_LIMIT_ENABLED !== 'false';
 
@@ -101,7 +101,8 @@ if (rateLimitEnabled) {
   console.log('⚠️ API rate limiting disabled');
 }
 
-// Stricter limiter for authentication routes (only in production)
+
+// Stricter limiter for authentication routes
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
@@ -111,14 +112,21 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Apply auth rate limiting only in production
-if (NODE_ENV === 'production') {
+
+// Apply auth rate limiting only when enabled
+if (
+  NODE_ENV === 'production' &&
+  rateLimitEnabled
+) {
   app.use('/api/auth/login', authLimiter);
   app.use('/api/auth/register', authLimiter);
   app.use('/api/auth/forgot-password', authLimiter);
   app.use('/api/auth/reset-password/:token', authLimiter);
-}
 
+  console.log('🛡️ Auth rate limiting enabled');
+} else {
+  console.log('⚠️ Auth rate limiting disabled');
+}
 // ========== FILE UPLOAD SETUP ==========
 
 // Create uploads directory if it doesn't exist
